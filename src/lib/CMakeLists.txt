@@ -157,6 +157,7 @@ target_sources(KPim6Itinerary PRIVATE
 
     barcodedecoder.cpp barcodedecoder.h
     calendarhandler.cpp calendarhandler.h
+    calendarlinkextractor.cpp
     documentutil.cpp documentutil.h
     extractorcapabilities.cpp extractorcapabilities.h
     extractorpostprocessor.cpp extractorpostprocessor.h
