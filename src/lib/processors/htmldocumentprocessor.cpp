@@ -6,6 +6,7 @@
 
 #include "htmldocumentprocessor.h"
 
+#include "calendarlinkextractor_p.h"
 #include "genericpriceextractorhelper_p.h"
 #include "logging.h"
 #include "stringutil.h"
@@ -241,6 +242,14 @@ static void extractRecursive(const HtmlElement &elem, QJsonArray &result)
             result.push_back(obj);
         }
         return;
+    }
+
+    // calendar links
+    if (elem.name() == "a"_L1) {
+        auto event = CalendarLinkExtractor::eventFromUrl(QUrl(elem.attribute("href")));
+        if (event) {
+            result.push_back(JsonLdDocument::toJson(*event));
+        }
     }
 
     // recurse otherwise
