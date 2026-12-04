@@ -16,6 +16,20 @@
 
 using namespace KItinerary;
 
+static uint16_t modulusSizeFor(const VdvCertificateKey *key)
+{
+    switch (key->certificateProfileIdentifier) {
+        case 3:
+            return 1536 / 8;
+        case 4:
+            return 1024 / 8;
+        case 7:
+            return 1984 / 8;
+    }
+    qWarning() << "Unknown certificate profile identifier: " << key->certificateProfileIdentifier;
+    return 0;
+}
+
 VdvCertificate::VdvCertificate() = default;
 
 VdvCertificate::VdvCertificate(const QByteArray &data, int offset)
@@ -30,6 +44,13 @@ VdvCertificate::VdvCertificate(const QByteArray &data, int offset)
     m_data = data;
     const auto certKeyBlock = hdr.find(TagCertificateContent);
     if (certKeyBlock.isValid()) {
+        const auto key = certKeyBlock.contentAt<VdvCertificateKey>();
+        if (!key || certKeyBlock.contentSize() < key->headerSize() + modulusSizeFor(key) + exponentSize()) {
+            qWarning() << "Invalid certificate content: key data too short!" << certKeyBlock.contentSize();
+            m_data.clear();
+            return;
+        }
+
         m_type = Raw;
         qDebug() << "found decrypted key";
         qDebug() << "CHR:" << QByteArray(certKey()->chr.name, 5) << certKey()->chr.algorithmReference << certKey()->chr.year;
@@ -70,16 +91,7 @@ int VdvCertificate::size() const
 
 uint16_t VdvCertificate::modulusSize() const
 {
-    switch (certKey()->certificateProfileIdentifier) {
-        case 3:
-            return 1536 / 8;
-        case 4:
-            return 1024 / 8;
-        case 7:
-            return 1984 / 8;
-    }
-    qWarning() << "Unknown certificate profile identifier: " << certKey()->certificateProfileIdentifier;
-    return 0;
+    return modulusSizeFor(certKey());
 }
 
 const uint8_t* VdvCertificate::modulus() const
@@ -127,13 +139,13 @@ void VdvCertificate::setCaCertificate(const VdvCertificate &caCert)
     }
 
     m_recoveredData = decoder.recoveredMessage();
-    if (!m_recoveredData.isEmpty() && m_recoveredData.size() >= (certKey()->headerSize() + modulusSize() + exponentSize())) {
+    if (m_recoveredData.size() >= (qsizetype)sizeof(VdvCertificateKey) && m_recoveredData.size() >= (certKey()->headerSize() + modulusSize() + exponentSize())) {
         qDebug() << "successfully decrypted key";
         qDebug() << "CAR:" << QByteArray(certKey()->car.region, 2) << QByteArray(certKey()->car.name, 3);
         qDebug() << "CHR:" << QByteArray(certKey()->chr.name, 5) << certKey()->chr.algorithmReference << certKey()->chr.year;
     } else {
         qWarning() << "decrypting certificate key failed!";
-        qDebug() << "size is:" << m_recoveredData.size() << "expected:" << (certKey()->headerSize() + modulusSize() + exponentSize());
+        qDebug() << "size is:" << m_recoveredData.size();
         qDebug() << QByteArray((const char*)sig.contentData(), sig.contentSize()).toHex();
         m_type = Invalid;
         m_recoveredData.clear();
