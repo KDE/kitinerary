@@ -14,11 +14,11 @@
 #include <cassert>
 #include <cstring>
 
+using namespace Qt::Literals;
 using namespace KItinerary;
 
 PListArray::PListArray() = default;
 PListArray::PListArray(std::string_view data, const PListReader *reader) : m_data(data), m_reader(reader) {}
-PListArray::~PListArray() = default;
 
 uint64_t PListArray::size() const
 {
@@ -45,7 +45,6 @@ QVariant PListArray::object(PListUid uid) const { return object(uid.value); }
 
 PListDict::PListDict() = default;
 PListDict::PListDict(std::string_view data, const PListReader *reader) : m_data(data), m_reader(reader) {}
-PListDict::~PListDict() = default;
 
 uint64_t PListDict::size() const
 {
@@ -62,24 +61,25 @@ uint64_t PListDict::value(uint64_t index) const
     return m_reader ? m_reader->readObjectRef(m_data, size() + index) : 0;
 }
 
-std::optional<uint64_t> PListDict::value(QLatin1StringView keyName) const {
-  if (keyName.isEmpty()) {
-    return {};
-  }
-
-  for (uint64_t i = 0; i < size(); ++i) {
-    const auto n = m_reader->object(key(i)).toString();
-    if (n == keyName) {
-      return value(i);
+std::optional<uint64_t> PListDict::value(QLatin1StringView keyName) const
+{
+    if (keyName.isEmpty()) {
+        return {};
     }
-  }
 
-  return {};
+    for (uint64_t i = 0; i < size(); ++i) {
+        if (const auto n = m_reader->object(key(i)).toString(); n == keyName) {
+            return value(i);
+        }
+    }
+
+    return {};
 }
 
-QVariant PListDict::object(QLatin1StringView keyName) const {
-  const auto v = value(keyName);
-  return v && m_reader ? m_reader->object(*v) : QVariant();
+QVariant PListDict::object(QLatin1StringView keyName) const
+{
+    const auto v = value(keyName);
+    return v && m_reader ? m_reader->object(*v) : QVariant();
 }
 
 PListReader::PListReader(const QByteArray &data)
@@ -305,17 +305,14 @@ QJsonValue PListReader::unpackKeyedArchive() const
 {
     // TODO cycle detection
     const auto root = object(rootObjectIndex()).value<PListDict>();
-    if (root.object(QLatin1StringView("$archiver")).toString() !=
-        QLatin1StringView("NSKeyedArchiver")) {
-      qDebug() << "not NSKeyedArchiver data"
-               << root.object(QLatin1StringView("$archiver"));
-      return {};
+    if (root.object("$archiver"_L1).toString() != "NSKeyedArchiver"_L1) {
+        qDebug() << "not NSKeyedArchiver data" << root.object("$archiver"_L1);
+        return {};
     }
 
-    const auto top = root.object(QLatin1StringView("$top")).value<PListDict>();
-    const auto objects =
-        root.object(QLatin1StringView("$objects")).value<PListArray>();
-    const auto uid = top.object(QLatin1StringView("root")).value<PListUid>();
+    const auto top = root.object("$top"_L1).value<PListDict>();
+    const auto objects = root.object("$objects"_L1).value<PListArray>();
+    const auto uid = top.object("root"_L1).value<PListUid>();
     return unpackKeyedArchiveRecursive(uid, objects);
 }
 
@@ -327,43 +324,29 @@ QJsonValue PListReader::unpackKeyedArchiveRecursive(PListUid uid, const PListArr
         case PListObjectType::Dict:
         {
             const auto obj = v.value<PListDict>();
-            const auto classObj =
-                objects
-                    .object(obj.object(QLatin1StringView("$class"))
-                                .value<PListUid>())
-                    .value<PListDict>();
-            const auto classNames =
-                classObj.object(QLatin1StringView("$classes"))
-                    .value<PListArray>();
+            const auto classObj = objects.object(obj.object("$class"_L1).value<PListUid>()).value<PListDict>();
+            const auto classNames = classObj.object("$classes"_L1).value<PListArray>();
             for (uint64_t j = 0; j < classNames.size(); ++j) {
                 const auto className = classNames.object(j).toString();
-                if (className == QLatin1StringView("NSDictionary")) {
-                  QJsonObject result;
-                  const auto keys = obj.object(QLatin1StringView("NS.keys"))
-                                        .value<PListArray>();
-                  const auto vals = obj.object(QLatin1StringView("NS.objects"))
-                                        .value<PListArray>();
-                  for (uint64_t i = 0; i < std::min(keys.size(), vals.size());
-                       ++i) {
-                    const auto key =
-                        objects.object(keys.object(i).value<PListUid>())
-                            .toString();
-                    const auto valUid = vals.object(i).value<PListUid>();
-                    result.insert(key,
-                                  unpackKeyedArchiveRecursive(valUid, objects));
-                  }
-                  return result;
+                if (className == "NSDictionary"_L1) {
+                    QJsonObject result;
+                    const auto keys = obj.object("NS.keys"_L1).value<PListArray>();
+                    const auto vals = obj.object("NS.objects"_L1).value<PListArray>();
+                    for (uint64_t i = 0; i < std::min(keys.size(), vals.size()); ++i) {
+                        const auto key = objects.object(keys.object(i).value<PListUid>()) .toString();
+                        const auto valUid = vals.object(i).value<PListUid>();
+                        result.insert(key, unpackKeyedArchiveRecursive(valUid, objects));
+                    }
+                    return result;
                 }
-                if (className == QLatin1StringView("NSArray")) {
-                  QJsonArray result;
-                  const auto elems = obj.object(QLatin1StringView("NS.objects"))
-                                         .value<PListArray>();
-                  for (uint64_t i = 0; i < elems.size(); ++i) {
-                    const auto elemUid = elems.object(i).value<PListUid>();
-                    result.push_back(
-                        unpackKeyedArchiveRecursive(elemUid, objects));
-                  }
-                  return result;
+                if (className == "NSArray"_L1) {
+                    QJsonArray result;
+                    const auto elems = obj.object("NS.objects"_L1).value<PListArray>();
+                    for (uint64_t i = 0; i < elems.size(); ++i) {
+                        const auto elemUid = elems.object(i).value<PListUid>();
+                        result.push_back( unpackKeyedArchiveRecursive(elemUid, objects));
+                    }
+                    return result;
                 }
             }
             qDebug() << "unhandled dict object" << uid.value;
