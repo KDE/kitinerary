@@ -109,6 +109,12 @@ void VdvCertificate::setCaCertificate(const VdvCertificate &caCert)
     decoder.setRsaParameters(caCert.modulus(), caCert.modulusSize(), caCert.exponent(), caCert.exponentSize());
 
     const auto sig = header().find(TagCertificateSignature);
+    if (!sig.isValid()) {
+        qWarning() << "Certificate signature element not found!";
+        m_type = Invalid;
+        m_recoveredData.clear();
+        return;
+    }
     decoder.addWithRecoveredMessage(sig.contentData(), sig.contentSize());
 
     if (header().contentSize() > sig.size()) {
