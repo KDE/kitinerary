@@ -42,6 +42,21 @@ private Q_SLOTS:
         QCOMPARE(VdvTicketParser::maybeVdvTicket(input), isVdv);
     }
 
+    void testCvCertificateWithoutSignature()
+    {
+        // CV certificate containing a key (5F4E) but no signature element (5F37),
+        // as found in fuzzed input. This previously crashed when applying the
+        // CA key on a default-constructed (invalid) BER signature element.
+        QByteArray data;
+        data += QByteArray::fromHex("9e00");                                          // signature
+        data += QByteArray::fromHex("9a00");                                          // signature remainder
+        data += QByteArray::fromHex("7f210b5f4e080102030405060708");                  // raw CV certificate
+        data += QByteArray::fromHex("42084445564456110111");                          // CA reference of a bundled CA certificate
+
+        VdvTicketParser parser;
+        QVERIFY(!parser.parse(data));
+    }
+
     void testTicket()
     {
         auto data = QByteArray::fromHex("00f569d018f111d017d43b7d68003b8268008532da110000030000000002000992000000000000db0c000000000000000000000000dc0f1117d40000000004b000000000000018f110007a18f13b7974cfd400000017d48a00000105d601000105d602474200000000005644561400");
