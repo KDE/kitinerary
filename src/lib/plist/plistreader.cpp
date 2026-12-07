@@ -313,11 +313,16 @@ QJsonValue PListReader::unpackKeyedArchive() const
     const auto top = root.object("$top"_L1).value<PListDict>();
     const auto objects = root.object("$objects"_L1).value<PListArray>();
     const auto uid = top.object("root"_L1).value<PListUid>();
-    return unpackKeyedArchiveRecursive(uid, objects);
+    return unpackKeyedArchiveRecursive(uid, objects).value_or(QJsonValue::Undefined);
 }
 
-QJsonValue PListReader::unpackKeyedArchiveRecursive(PListUid uid, const PListArray &objects) const
+std::optional<QJsonValue> PListReader::unpackKeyedArchiveRecursive(PListUid uid, const PListArray &objects, int depthBudget) const
 {
+    if (depthBudget == 0) {
+        qWarning() << "plist: cyclic references in keyed archive!";
+        return {};
+    }
+
     const auto type = objects.objectType(uid);
     const auto v = objects.object(uid);
     switch (type) {
@@ -335,7 +340,11 @@ QJsonValue PListReader::unpackKeyedArchiveRecursive(PListUid uid, const PListArr
                     for (uint64_t i = 0; i < std::min(keys.size(), vals.size()); ++i) {
                         const auto key = objects.object(keys.object(i).value<PListUid>()) .toString();
                         const auto valUid = vals.object(i).value<PListUid>();
-                        result.insert(key, unpackKeyedArchiveRecursive(valUid, objects));
+                        if (const auto v = unpackKeyedArchiveRecursive(valUid, objects, depthBudget - 1); v) {
+                            result.insert(key, *v);
+                        } else {
+                            return {};
+                        }
                     }
                     return result;
                 }
@@ -344,7 +353,11 @@ QJsonValue PListReader::unpackKeyedArchiveRecursive(PListUid uid, const PListArr
                     const auto elems = obj.object("NS.objects"_L1).value<PListArray>();
                     for (uint64_t i = 0; i < elems.size(); ++i) {
                         const auto elemUid = elems.object(i).value<PListUid>();
-                        result.push_back( unpackKeyedArchiveRecursive(elemUid, objects));
+                        if (const auto v =unpackKeyedArchiveRecursive(elemUid, objects, depthBudget - 1); v) {
+                            result.push_back(*v);
+                        } else {
+                            return {};
+                        }
                     }
                     return result;
                 }
@@ -358,7 +371,7 @@ QJsonValue PListReader::unpackKeyedArchiveRecursive(PListUid uid, const PListArr
             return v.toString();
         default:
             qDebug() << "unhandled class" << (int)type;
-            return {};
+            return QJsonValue::Undefined;
     }
 
     return {};
