@@ -109,7 +109,7 @@ private:
     [[nodiscard]] std::string_view view(uint64_t offset, uint64_t size) const;
     [[nodiscard]] uint64_t readObjectRef(std::string_view data, uint64_t index) const;
 
-    [[nodiscard]] QJsonValue unpackKeyedArchiveRecursive(PListUid uid, const PListArray &objects) const;
+    [[nodiscard]] std::optional<QJsonValue> unpackKeyedArchiveRecursive(PListUid uid, const PListArray &objects, int depthBudget = 50) const;
 
     QByteArray m_data;
 };
