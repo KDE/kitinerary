@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the kitinerary package.
 #
 # SPDX-FileCopyrightText: 2024 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: kitinerary\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2025-11-17 11:52+0000\n"
-"PO-Revision-Date: 2024-03-10 11:15+0200\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-16 10:17+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -65,7 +66,7 @@ msgstr "Sēdvieta: %1"
 #: calendarhandler.cpp:477 calendarhandler.cpp:509
 #, kde-format
 msgid "Booking reference: %1"
-msgstr "Reģistrācijas atsauce: %1"
+msgstr "Rezervācijas atsauce: %1"
 
 #: calendarhandler.cpp:258
 #, kde-format
@@ -80,7 +81,7 @@ msgstr "Atiešanas platforma: %1"
 #: calendarhandler.cpp:272
 #, kde-format
 msgid "Coach: %1"
-msgstr "Autobuss: „%1“"
+msgstr "Vagons: %1"
 
 #: calendarhandler.cpp:278
 #, kde-format
@@ -110,7 +111,7 @@ msgstr "Viesnīcas rezervācija: %1"
 #: calendarhandler.cpp:351
 #, kde-format
 msgid "Check-in: %1"
-msgstr "Ierakstīšanās: %1"
+msgstr "Reģistrēšanās: %1"
 
 #: calendarhandler.cpp:354
 #, kde-format
@@ -172,7 +173,7 @@ msgid ""
 "Dropoff location: %1\n"
 "%2\n"
 msgstr ""
-"Galamērķis: %1\n"
+"Nodošanas vieta: %1\n"
 "%2\n"
 
 #: calendarhandler.cpp:535
