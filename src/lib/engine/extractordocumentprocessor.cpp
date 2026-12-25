@@ -112,5 +112,3 @@ QJSValue ExtractorDocumentProcessor::contentToScriptValue(const ExtractorDocumen
 void ExtractorDocumentProcessor::destroyNode([[maybe_unused]] ExtractorDocumentNode &node) const
 {
 }
-
-#include "moc_extractordocumentprocessor.cpp"
