@@ -5,8 +5,8 @@
 
 #include <kitinerary_version.h>
 
-#include <../lib/plist/plistreader.cpp>
 #include "../lib/plist/plistdata_p.h"
+#include "../lib/plist/plistreader.cpp"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>

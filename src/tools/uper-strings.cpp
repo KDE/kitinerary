@@ -5,7 +5,7 @@
 
 #include <kitinerary_version.h>
 
-#include <../lib/asn1/bitvectorview.cpp>
+#include "../lib/asn1/bitvectorview.cpp"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>

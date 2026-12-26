@@ -5,7 +5,7 @@
 
 #include "testhelpers.h"
 
-#include <../src/lib/plist/plistreader.cpp>
+#include "../src/lib/plist/plistreader.cpp"
 
 #include <QDebug>
 #include <QFile>
