@@ -148,6 +148,7 @@ private Q_SLOTS:
         QCOMPARE(component.status(), QQmlComponent::Ready);
         auto obj = component.create();
         QVERIFY(obj);
+        delete obj;
     }
 
     void testUpCastHelper()
