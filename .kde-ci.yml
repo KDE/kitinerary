@@ -20,3 +20,4 @@ Options:
   - 'src/lib/knowledgedb/trainstationdb_data.cpp'
   require-passing-tests-on: [ 'Linux', 'FreeBSD' ]
   core-usage-limit: 6
+  enable-lsan: True
