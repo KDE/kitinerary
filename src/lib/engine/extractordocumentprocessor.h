@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "kitinerary_export.h"
 #include "extractordocumentnode.h"
 
 class QByteArray;
@@ -20,7 +21,7 @@ class ExtractorEngine;
 class ExtractorFilter;
 
 /** Abstract base class of a document type processor. */
-class ExtractorDocumentProcessor
+class KITINERARY_EXPORT ExtractorDocumentProcessor
 {
 public:
     virtual ~ExtractorDocumentProcessor();
